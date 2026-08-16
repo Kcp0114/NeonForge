@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin — NeonForge</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet" />
+
+    <style>
+        /* ========================================
+           RESET & BASE
+        ======================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0a12;
+            color: #ffffff;
+            padding: 24px;
+        }
+
+        .admin-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* ========================================
+           HEADER
+        ======================================== */
+        .admin-header {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 20px 32px;
+            border-radius: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .admin-header h1 {
+            font-size: 26px;
+            font-weight: 800;
+        }
+        .admin-header h1 span {
+            color: #ff2d55;
+        }
+
+        .admin-stats {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .admin-stat {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+        .admin-stat .num {
+            color: #ff2d55;
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .header-actions button,
+        .header-actions a {
+            padding: 10px 24px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.3s;
+            border: none;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #ff2d55, #ff6b35);
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 30px rgba(255, 45, 85, 0.2);
+        }
+        .btn-outline {
+            background: transparent;
+            color: #ff2d55;
+            border: 2px solid #ff2d55;
+        }
+        .btn-outline:hover {
+            background: #ff2d55;
+            color: white;
+        }
+
+        /* ========================================
+           TABS
+        ======================================== */
+        .admin-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+        .admin-tab {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.6);
+            padding: 10px 24px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 14px;
+        }
+        .admin-tab:hover {
+            background: rgba(255, 45, 85, 0.1);
+            color: white;
+        }
+        .admin-tab.active {
+            background: #ff2d55;
+            color: white;
+            border-color: #ff2d55;
+        }
+
+        /* ========================================
+           TAB CONTENT
+        ======================================== */
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+
+        /* ========================================
+           PROJECTS / WORK
+        ======================================== */
+        .project-management {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 24px;
+        }
+
+        .project-form {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 24px;
+            border-radius: 16px;
+        }
+        .project-form h3 {
+            margin-bottom: 16px;
+        }
+        .project-form input,
+        .project-form select,
+        .project-form textarea {
+            width: 100%;
+            padding: 10px 14px;
+            margin-bottom: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+        }
+        .project-form input::placeholder,
+        .project-form textarea::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+        .project-form input:focus,
+        .project-form select:focus,
+        .project-form textarea:focus {
+            outline: none;
+            border-color: #ff2d55;
+        }
+        .project-form select option {
+            background: #0a0a12;
+            color: white;
+        }
+        .project-form .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .project-list {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 24px;
+            border-radius: 16px;
+        }
+        .project-list h3 {
+            margin-bottom: 16px;
+        }
+
+        .project-list-item {
+            display: grid;
+            grid-template-columns: 80px 1fr auto;
+            gap: 16px;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            align-items: center;
+        }
+        .project-list-item img {
+            width: 70px;
+            height: 70px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        .project-list-item .info h4 {
+            font-size: 15px;
+        }
+        .project-list-item .info .cat {
+            color: #ff2d55;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .project-list-item .info .client {
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 13px;
+        }
+        .project-list-item .actions {
+            display: flex;
+            gap: 8px;
+        }
+        .project-list-item .actions button {
+            padding: 4px 12px;
+            border: none;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .project-list-item .actions .edit {
+            background: rgba(255, 45, 85, 0.15);
+            color: #ff2d55;
+        }
+        .project-list-item .actions .delete {
+            background: rgba(255, 45, 85, 0.1);
+            color: #ff2d55;
+        }
+
+        /* ========================================
+           INQUIRIES
+        ======================================== */
+        .inquiry-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 16px 20px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            border-left: 4px solid #ff2d55;
+        }
+        .inquiry-card .inquiry-header {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .inquiry-card .inquiry-header h4 {
+            font-size: 16px;
+        }
+        .inquiry-card .inquiry-header .date {
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 13px;
+        }
+        .inquiry-card .inquiry-details {
+            margin-top: 8px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+        .inquiry-card .inquiry-message {
+            margin-top: 8px;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+        }
+        .inquiry-card .inquiry-actions {
+            margin-top: 8px;
+            display: flex;
+            gap: 8px;
+        }
+        .inquiry-card .inquiry-actions button {
+            padding: 4px 14px;
+            border: none;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .inquiry-card .inquiry-actions .delete {
+            background: rgba(255, 45, 85, 0.1);
+            color: #ff2d55;
+        }
+
+        /* ========================================
+           TEAM MANAGEMENT
+        ======================================== */
+        .team-management {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 24px;
+        }
+
+        .team-form {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 24px;
+            border-radius: 16px;
+        }
+        .team-form h3 {
+            margin-bottom: 16px;
+        }
+        .team-form input,
+        .team-form textarea {
+            width: 100%;
+            padding: 10px 14px;
+            margin-bottom: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+        }
+        .team-form input::placeholder,
+        .team-form textarea::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+        .team-form input:focus,
+        .team-form textarea:focus {
+            outline: none;
+            border-color: #ff2d55;
+        }
+
+        .team-list-item {
+            display: grid;
+            grid-template-columns: 60px 1fr auto;
+            gap: 16px;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            align-items: center;
+        }
+        .team-list-item img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .team-list-item .info h4 {
+            font-size: 15px;
+        }
+        .team-list-item .info .role {
+            color: #ff2d55;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* ========================================
+           EMPTY STATE
+        ======================================== */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: rgba(255, 255, 255, 0.3);
+        }
+        .empty-state .icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        /* ========================================
+           RESPONSIVE
+        ======================================== */
+        @media (max-width: 1024px) {
+            .project-management {
+                grid-template-columns: 1fr;
+            }
+            .team-management {
+                grid-template-columns: 1fr;
+            }
+            .inquiry-card .inquiry-details {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 12px;
+            }
+            .admin-header {
+                padding: 16px;
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .admin-header h1 {
+                font-size: 20px;
+            }
+            .admin-stats {
+                gap: 8px;
+            }
+            .admin-stat {
+                font-size: 12px;
+                padding: 4px 12px;
+            }
+
+            .project-list-item {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            .project-list-item img {
+                margin: 0 auto;
+            }
+            .team-list-item {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            .team-list-item img {
+                margin: 0 auto;
+            }
+
+            .project-form .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .admin-tab {
+                font-size: 12px;
+                padding: 8px 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="admin-container">
+        <!-- ============================================
+        ADMIN HEADER
+        ============================================ -->
+        <div class="admin-header">
+            <h1>✦ Neon<span>Forge</span> Admin</h1>
+            <div class="admin-stats">
+                <span class="admin-stat">📂 Projects: <span class="num" id="projectCount">0</span></span>
+                <span class="admin-stat">👨‍🏫 Team: <span class="num" id="teamCount">0</span></span>
+                <span class="admin-stat">📩 Inquiries: <span class="num" id="inquiryCount">0</span></span>
+            </div>
+            <div class="header-actions">
+                <a href="index.html" class="btn-outline" target="_blank">🌐 View Site</a>
+                <button class="btn-primary" onclick="loadData()">🔄 Refresh</button>
+            </div>
+        </div>
+
+        <!-- ============================================
+        TABS
+        ============================================ -->
+        <div class="admin-tabs">
+            <button class="admin-tab active" data-tab="projects" onclick="switchTab('projects')">📂 Projects</button>
+            <button class="admin-tab" data-tab="inquiries" onclick="switchTab('inquiries')">📩 Inquiries</button>
+            <button class="admin-tab" data-tab="team" onclick="switchTab('team')">👨‍🏫 Team</button>
+        </div>
+
+        <!-- ============================================
+        PROJECTS TAB
+        ============================================ -->
+        <div class="tab-content active" id="tabProjects">
+            <div class="project-management">
+                <div class="project-form">
+                    <h3 id="projectFormTitle">➕ Add New Project</h3>
+                    <form id="projectForm" onsubmit="saveProject(event)">
+                        <input type="hidden" id="projectId" value="" />
+                        <input type="text" id="projectTitle" placeholder="Project Title" required />
+                        <div class="form-row">
+                            <input type="text" id="projectCategory" placeholder="Category (e.g. Branding)" required />
+                            <input type="text" id="projectClient" placeholder="Client Name" required />
+                        </div>
+                        <input type="text" id="projectImage" placeholder="Image URL" required />
+                        <textarea id="projectDescription" placeholder="Project Description" rows="3" required></textarea>
+                        <button type="submit" class="btn-primary" style="width:100%;">💾 Save Project</button>
+                        <button type="button" class="btn-outline" style="width:100%; margin-top:8px;" onclick="resetProjectForm()">🔄 Clear Form</button>
+                    </form>
+                </div>
+                <div class="project-list">
+                    <h3>📂 All Projects</h3>
+                    <div id="projectList">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================
+        INQUIRIES TAB
+        ============================================ -->
+        <div class="tab-content" id="tabInquiries">
+            <div id="inquiriesList">
+                <!-- Rendered by JS -->
+            </div>
+        </div>
+
+        <!-- ============================================
+        TEAM TAB
+        ============================================ -->
+        <div class="tab-content" id="tabTeam">
+            <div class="team-management">
+                <div class="team-form">
+                    <h3 id="teamFormTitle">➕ Add New Team Member</h3>
+                    <form id="teamForm" onsubmit="saveTeamMember(event)">
+                        <input type="hidden" id="teamMemberId" value="" />
+                        <input type="text" id="teamMemberName" placeholder="Full Name" required />
+                        <input type="text" id="teamMemberRole" placeholder="Role (e.g. Creative Director)" required />
+                        <input type="text" id="teamMemberImage" placeholder="Image URL" required />
+                        <textarea id="teamMemberBio" placeholder="Short Bio" rows="3" required></textarea>
+                        <button type="submit" class="btn-primary" style="width:100%;">💾 Save Team Member</button>
+                        <button type="button" class="btn-outline" style="width:100%; margin-top:8px;" onclick="resetTeamForm()">🔄 Clear Form</button>
+                    </form>
+                </div>
+                <div class="project-list">
+                    <h3>👨‍🏫 Team Members</h3>
+                    <div id="teamList">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================
+    JAVASCRIPT
+    ============================================ -->
+    <script>
+        // =============================================
+        // DATA STORE
+        // =============================================
+        let projects = [];
+        let team = [];
+        let inquiries = [];
+
+        // =============================================
+        // LOAD DATA
+        // =============================================
+        function loadData() {
+            // Load projects
+            const storedProjects = localStorage.getItem('agencyProjects');
+            if (storedProjects) {
+                projects = JSON.parse(storedProjects);
+            } else {
+                projects = [{
+                    id: 1,
+                    title: 'Luxury Brand Identity',
+                    description: 'Complete brand identity for a premium fashion label.',
+                    image: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?w=600&h=400&fit=crop&crop=center',
+                    category: 'Branding',
+                    client: 'Elyse Fashion'
+                }, {
+                    id: 2,
+                    title: 'E-Commerce Platform',
+                    description: 'Full-scale e-commerce website with seamless checkout.',
+                    image: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=600&h=400&fit=crop&crop=center',
+                    category: 'Web Design',
+                    client: 'UrbanMarket'
+                }];
+                saveProjects();
+            }
+
+            // Load team
+            const storedTeam = localStorage.getItem('agencyTeam');
+            if (storedTeam) {
+                team = JSON.parse(storedTeam);
+            } else {
+                team = [{
+                    id: 1,
+                    name: 'Alex Rivera',
+                    role: 'Creative Director',
+                    bio: '10+ years of experience leading creative teams.',
+                    image: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=300&h=300&fit=crop&crop=center'
+                }, {
+                    id: 2,
+                    name: 'Morgan Chen',
+                    role: 'Lead Designer',
+                    bio: 'Passionate about creating beautiful, functional designs.',
+                    image: 'https://images.unsplash.com/photo-1494790108372-be9c29b29330?w=300&h=300&fit=crop&crop=center'
+                }];
+                saveTeam();
+            }
+
+            // Load inquiries
+            const storedInquiries = localStorage.getItem('agencyInquiries');
+            inquiries = storedInquiries ? JSON.parse(storedInquiries) : [];
+
+            renderProjects();
+            renderInquiries();
+            renderTeamList();
+            updateStats();
+        }
+
+        // =============================================
+        // SAVE DATA
+        // =============================================
+        function saveProjects() {
+            localStorage.setItem('agencyProjects', JSON.stringify(projects));
+        }
+
+        function saveTeam() {
+            localStorage.setItem('agencyTeam', JSON.stringify(team));
+        }
+
+        function saveInquiries() {
+            localStorage.setItem('agencyInquiries', JSON.stringify(inquiries));
+        }
+
+        // =============================================
+        // UPDATE STATS
+        // =============================================
+        function updateStats() {
+            document.getElementById('projectCount').textContent = projects.length;
+            document.getElementById('teamCount').textContent = team.length;
+            document.getElementById('inquiryCount').textContent = inquiries.length;
+        }
+
+        // =============================================
+        // RENDER PROJECTS
+        // =============================================
+        function renderProjects() {
+            const container = document.getElementById('projectList');
+
+            if (projects.length === 0) {
+                container.innerHTML = `
+                            <div class="empty-state">
+                                <div class="icon">📂</div>
+                                <h3>No projects yet</h3>
+                                <p>Add your first project using the form.</p>
+                            </div>
+                        `;
+                return;
+            }
+
+            container.innerHTML = '';
+            projects.forEach(project => {
+                const div = document.createElement('div');
+                div.className = 'project-list-item';
+                div.innerHTML = `
+                            <img src="${project.image}" alt="${project.title}" />
+                            <div class="info">
+                                <h4>${project.title}</h4>
+                                <div class="cat">${project.category}</div>
+                                <div class="client">✦ ${project.client}</div>
+                            </div>
+                            <div class="actions">
+                                <button class="edit" onclick="editProject(${project.id})">✏️</button>
+                                <button class="delete" onclick="deleteProject(${project.id})">🗑️</button>
+                            </div>
+                        `;
+                container.appendChild(div);
+            });
+        }
+
+        // =============================================
+        // SAVE PROJECT
+        // =============================================
+        function saveProject(e) {
+            e.preventDefault();
+
+            const id = document.getElementById('projectId').value;
+            const title = document.getElementById('projectTitle').value;
+            const category = document.getElementById('projectCategory').value;
+            const client = document.getElementById('projectClient').value;
+            const image = document.getElementById('projectImage').value;
+            const description = document.getElementById('projectDescription').value;
+
+            if (!title || !category || !client || !image || !description) {
+                alert('Please fill in all required fields.');
+                return;
+            }
+
+            if (id) {
+                projects = projects.map(p =>
+                    p.id === parseInt(id) ? { ...p, title, category, client, image, description } : p
+                );
+                alert('✅ Project updated!');
+            } else {
+                projects.push({
+                    id: Date.now(),
+                    title,
+                    category,
+                    client,
+                    image,
+                    description
+                });
+                alert('✅ Project added!');
+            }
+
+            saveProjects();
+            renderProjects();
+            updateStats();
+            resetProjectForm();
+        }
+
+        // =============================================
+        // EDIT PROJECT
+        // =============================================
+        function editProject(id) {
+            const project = projects.find(p => p.id === id);
+            if (!project) return;
+
+            document.getElementById('projectFormTitle').textContent = '✏️ Edit Project';
+            document.getElementById('projectId').value = project.id;
+            document.getElementById('projectTitle').value = project.title;
+            document.getElementById('projectCategory').value = project.category;
+            document.getElementById('projectClient').value = project.client;
+            document.getElementById('projectImage').value = project.image;
+            document.getElementById('projectDescription').value = project.description;
+
+            document.getElementById('projectForm').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // =============================================
+        // DELETE PROJECT
+        // =============================================
+        function deleteProject(id) {
+            if (!confirm('Delete this project? This cannot be undone.')) return;
+
+            projects = projects.filter(p => p.id !== id);
+            saveProjects();
+            renderProjects();
+            updateStats();
+        }
+
+        // =============================================
+        // RESET PROJECT FORM
+        // =============================================
+        function resetProjectForm() {
+            document.getElementById('projectFormTitle').textContent = '➕ Add New Project';
+            document.getElementById('projectId').value = '';
+            document.getElementById('projectTitle').value = '';
+            document.getElementById('projectCategory').value = '';
+            document.getElementById('projectClient').value = '';
+            document.getElementById('projectImage').value = '';
+            document.getElementById('projectDescription').value = '';
+        }
+
+        // =============================================
+        // RENDER INQUIRIES
+        // =============================================
+        function renderInquiries() {
+            const container = document.getElementById('inquiriesList');
+
+            if (inquiries.length === 0) {
+                container.innerHTML = `
+                            <div class="empty-state">
+                                <div class="icon">📩</div>
+                                <h3>No inquiries yet</h3>
+                                <p>When clients send messages, they'll appear here.</p>
+                            </div>
+                        `;
+                return;
+            }
+
+            container.innerHTML = '';
+            inquiries.slice().reverse().forEach(inquiry => {
+                const div = document.createElement('div');
+                div.className = 'inquiry-card';
+                div.innerHTML = `
+                            <div class="inquiry-header">
+                                <h4>${inquiry.name}</h4>
+                                <span class="date">📅 ${inquiry.date || 'Just now'}</span>
+                            </div>
+                            <div class="inquiry-details">
+                                <span>✉️ ${inquiry.email}</span>
+                                <span>📞 ${inquiry.phone || 'N/A'}</span>
+                                <span>🏷️ Service: ${inquiry.service || 'Not specified'}</span>
+                            </div>
+                            <div class="inquiry-message">${inquiry.message}</div>
+                            <div class="inquiry-actions">
+                                <button class="delete" onclick="deleteInquiry(${inquiry.id})">🗑️ Delete</button>
+                            </div>
+                        `;
+                container.appendChild(div);
+            });
+        }
+
+        // =============================================
+        // DELETE INQUIRY
+        // =============================================
+        function deleteInquiry(id) {
+            if (!confirm('Delete this inquiry?')) return;
+
+            inquiries = inquiries.filter(i => i.id !== id);
+            saveInquiries();
+            renderInquiries();
+            updateStats();
+        }
+
+        // =============================================
+        // RENDER TEAM LIST (Admin)
+        // =============================================
+        function renderTeamList() {
+            const container = document.getElementById('teamList');
+
+            if (team.length === 0) {
+                container.innerHTML = `
+                            <div class="empty-state">
+                                <div class="icon">👨‍🏫</div>
+                                <h3>No team members yet</h3>
+                                <p>Add your first team member using the form.</p>
+                            </div>
+                        `;
+                return;
+            }
+
+            container.innerHTML = '';
+            team.forEach(member => {
+                const div = document.createElement('div');
+                div.className = 'team-list-item';
+                div.innerHTML = `
+                            <img src="${member.image}" alt="${member.name}" />
+                            <div class="info">
+                                <h4>${member.name}</h4>
+                                <div class="role">${member.role}</div>
+                                <div style="font-size:13px;color:rgba(255,255,255,0.4);">${member.bio.substring(0,60)}...</div>
+                            </div>
+                            <div class="actions">
+                                <button class="edit" onclick="editTeamMember(${member.id})">✏️</button>
+                                <button class="delete" onclick="deleteTeamMember(${member.id})">🗑️</button>
+                            </div>
+                        `;
+                container.appendChild(div);
+            });
+        }
+
+        // =============================================
+        // SAVE TEAM MEMBER
+        // =============================================
+        function saveTeamMember(e) {
+            e.preventDefault();
+
+            const id = document.getElementById('teamMemberId').value;
+            const name = document.getElementById('teamMemberName').value;
+            const role = document.getElementById('teamMemberRole').value;
+            const image = document.getElementById('teamMemberImage').value;
+            const bio = document.getElementById('teamMemberBio').value;
+
+            if (!name || !role || !image || !bio) {
+                alert('Please fill in all required fields.');
+                return;
+            }
+
+            if (id) {
+                team = team.map(t =>
+                    t.id === parseInt(id) ? { ...t, name, role, image, bio } : t
+                );
+                alert('✅ Team member updated!');
+            } else {
+                team.push({
+                    id: Date.now(),
+                    name,
+                    role,
+                    image,
+                    bio
+                });
+                alert('✅ Team member added!');
+            }
+
+            saveTeam();
+            renderTeamList();
+            updateStats();
+            resetTeamForm();
+        }
+
+        // =============================================
+        // EDIT TEAM MEMBER
+        // =============================================
+        function editTeamMember(id) {
+            const member = team.find(t => t.id === id);
+            if (!member) return;
+
+            document.getElementById('teamFormTitle').textContent = '✏️ Edit Team Member';
+            document.getElementById('teamMemberId').value = member.id;
+            document.getElementById('teamMemberName').value = member.name;
+            document.getElementById('teamMemberRole').value = member.role;
+            document.getElementById('teamMemberImage').value = member.image;
+            document.getElementById('teamMemberBio').value = member.bio;
+
+            document.getElementById('teamForm').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // =============================================
+        // DELETE TEAM MEMBER
+        // =============================================
+        function deleteTeamMember(id) {
+            if (!confirm('Delete this team member?')) return;
+
+            team = team.filter(t => t.id !== id);
+            saveTeam();
+            renderTeamList();
+            updateStats();
+        }
+
+        // =============================================
+        // RESET TEAM FORM
+        // =============================================
+        function resetTeamForm() {
+            document.getElementById('teamFormTitle').textContent = '➕ Add New Team Member';
+            document.getElementById('teamMemberId').value = '';
+            document.getElementById('teamMemberName').value = '';
+            document.getElementById('teamMemberRole').value = '';
+            document.getElementById('teamMemberImage').value = '';
+            document.getElementById('teamMemberBio').value = '';
+        }
+
+        // =============================================
+        // SWITCH TABS
+        // =============================================
+        function switchTab(tab) {
+            document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+            document.querySelector(`.admin-tab[data-tab="${tab}"]`).classList.add('active');
+
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.getElementById(`tab${tab.charAt(0).toUpperCase() + tab.slice(1)}`).classList.add('active');
+        }
+
+        // =============================================
+        // AUTO-REFRESH
+        // =============================================
+        setInterval(() => {
+            loadData();
+        }, 30000);
+
+        // =============================================
+        // INIT
+        // =============================================
+        loadData();
+
+        console.log('✦ NeonForge Admin is ready!');
+        console.log('📂 Projects, team, and inquiries will auto-refresh every 30 seconds.');
+    </script>
+</body>
+</html>
